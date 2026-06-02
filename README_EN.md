@@ -1,197 +1,214 @@
-This is an automatic translation, may be incorrect in some places. See sources and examples!
+This is an automatic translation and may be incorrect in some places. See the source README and examples for authoritative information.
 
-# upid
-Easy Universal Library of PID-regulator with optional superstructures over the algorithm
-- Limiting output
-- Choosing the direction of regulation
-- proportional to the error or input change
-- differential error or entrance
-- Integral component:
-- restriction of the integral Back Calculation
-- restriction of integration on the saturation of the exit
-- The reset integrated when reached the setup
+[![latest](https://img.shields.io/github/v/release/GyverLibs/uPID.svg?color=brightgreen)](https://github.com/GyverLibs/uPID/releases/latest/download/uPID.zip)
+[![PIO](https://badges.registry.platformio.org/packages/gyverlibs/library/uPID.svg)](https://registry.platformio.org/libraries/gyverlibs/uPID)
+[![Foo](https://img.shields.io/badge/Website-AlexGyver.ru-blue.svg?style=flat-square)](https://alexgyver.ru/)
+[![Foo](https://img.shields.io/badge/%E2%82%BD%24%E2%82%AC%20%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D0%B0%D0%B2%D1%82%D0%BE%D1%80%D0%B0-orange.svg?style=flat-square)](https://alexgyver.ru/support_alex/)
+[![Foo](https://img.shields.io/badge/README-ENGLISH-blueviolet.svg?style=flat-square)](https://github-com.translate.goog/GyverLibs/uPID?_x_tr_sl=ru&_x_tr_tl=en)  
 
-## compatibility
+[![Foo](https://img.shields.io/badge/ПОДПИСАТЬСЯ-НА%20ОБНОВЛЕНИЯ-brightgreen.svg?style=social&logo=telegram&color=blue)](https://t.me/GyverLibs)
+
+# uPID
+Light universal library of the PID regulator with optional add-ons above the algorithm
+- Limitation of exit
+- Choice of direction of regulation
+- Proportional to error or change of entry
+- Differential error or entry
+- Integrated component:
+  - Limitation of Back Calculation Integral
+  - Limitation of integration by saturation of output
+  - Resetting the integral upon reaching the assignment
+
+### Compatibility
 Compatible with all platforms
 
-## Content
-- [use] (#usage)
-- [versions] (#varsions)
-- [installation] (# Install)
-- [bugs and feedback] (#fedback)
+## Contents
+- [Use of use](#usage)
+- [Versions](#versions)
+- [Installation](#install)
+- [Bugs and feedback](#feedback)
 
-<a id = "USAGE"> </A>
+<a id="usage"></a>
 
-## Usage
-## upid
-Standard class.The modes can be changed during the program, the coefficients can be written and read directly in the variables `kp`,` ki`, `kd`.
+## Use of use
+### uPID
+Standard class. Modes can be changed during the program, coefficients can be written and read directly into variables.`Kp`, `Ki`, `Kd`.
 
-`` `CPP
-upid (uint8_t cfg = 0, uint16_t dt = 30);
+```cpp
+uPID(uint8_t cfg = 0, uint16_t dt = 30);
 
-Float KP = 0, Ki = 0, KD = 0;
-Float KBC = 0;
-Float setpoint = 0;
-Float Integral = 0;
-Float outmax = 255;
-Float outmin = 0;
+float Kp = 0, Ki = 0, Kd = 0;
+float Kbc = 0;
+float setpoint = 0;
+float integral = 0;
+float outMax = 255;
+float outMin = 0;
 
-Float getkp ();
-Float getki ();
-Float getkd ();
+float getKp();
+float getKi();
+float getKd();
 
-VOID Setkp (Float P);
-VOID Setki (Float I);
-VOID Setkd (Float D);
+void setKp(float p);
+void setKi(float i);
+void setKd(float d);
 
-// Install config
-VOID setconfig (Uint8_T NCFG);
+// configure
+void setConfig(uint8_t ncfg);
 
-// Turn on the flag
-VOID setmode (upid_cfg mode);
+// flag
+void setMode(uPID_cfg mode);
 
-// Turn off the flag
-Void Clearmode (Upid_cfg Mode);
+// switch off
+void clearMode(uPID_cfg mode);
 
-// Install the period of work in MS
-VOID setdt (uint16_t ms);
+// set the period of work for ms
+void setDt(uint16_t ms);
 
-// Calculate (call with a given period).Will return the way out
-Float Compute (Float Input);
-`` `
+// Calculate (call with a given period). Return the exit.
+float compute(float input);
+```
 
-## upidfast
-Fast and light version: the mode is set in the template at the compilation stage, and the coefficients can only be changed through SET-GET.This version is 20 μs faster - 67 versus 87 μs (AVR 16 MHZ, standard settings).
+### uPIDfast
+Fast and easy version: the mode is set in the template at the compilation stage, and the coefficients can be changed only through set-get. This version is 20 μs faster counted - 67 versus 87 μs (AVR 16 MHz, standard settings).
 
-Also, when creating, you can specify a third-party implementation of `float`, for example, a number with a fixed point (library [fixed] (https://github.com/gyverlibs/fixed)), which will facilitate the code for 1-2 KB and accelerate to 40 μs (for processors without FPU).
+You can also specify a third-party implementation when creating`float`For example, fixed-point numbers (library)[fixed](https://github.com/GyverLibs/fixed)), which will simplify the code by 1-2 kB and speed up to 40 μs (for processors without FPU).
 
-`` `CPP
-Upidfast <uint8_t cfg = 0, typename float_t = float> (uint16_t dt = 30);
+```cpp
+uPIDfast<uint8_t cfg = 0, typename float_t = float>(uint16_t dt = 30);
 
-Float_t KBC = 0;
-Float_t setpoint = 0;
-Float_t Integral = 0;
-Float_t outmax = 255;
-Float_t outmin = 0;
+float_t Kbc = 0;
+float_t setpoint = 0;
+float_t integral = 0;
+float_t outMax = 255;
+float_t outMin = 0;
 
-Float_t getkp ();
-Float_t getki ();
-Float_t getkd ();
+float_t getKp();
+float_t getKi();
+float_t getKd();
 
-VOID Setkp (float_t p);
-VOID Setki (float_t i);
-VOID Setkd (float_t d);
+void setKp(float_t p);
+void setKi(float_t i);
+void setKd(float_t d);
 
-// Install the period of work in the MS (performed for a long time!)
-VOID setdt (uint16_t ms);
+// Set the work period in MS (it takes a long time!)
+void setDt(uint16_t ms);
 
-// Calculate (call with a given period).Will return the way out
-Float_t Compute (Float_T Input);
-`` `
+// Calculate (call with a given period). Return the exit.
+float_t compute(float_t input);
+```
 
-### Settings
-The regime of the regulator is built from constants separated by `|`, for example:
+### Setting up
+Regulator mode is based on constants separated`|`For example:
 
-`` `CPP
-Upid pid (d_input | p_measure | pid_reverse);
-pid.setconfig (d_input | p_measure);
-pid.clearmode (p_measure);
+```cpp
+uPID pid(D_INPUT | P_INPUT | PID_REVERSE);
+pid.setConfig(D_INPUT | P_INPUT);
+pid.clearMode(P_INPUT);
 
-Upidfast <d_input |P_measure |PID_REVERSE> PIDFAST;
-`` `
+uPIDfast<D_INPUT | P_INPUT | PID_REVERSE> pidfast;
+```
 
-## proportional
-One option out of two:
+> [!TIP]
+> Read more about algorithm modifications and how they affect the regulatory process[PID lesson](https://alexgyver.ru/lessons/pid/).
 
-- `p_error` (by default) - proportional to the error.The classic version of the P-component
-- `p_measure` - proportional to the entrance (depends on` d_input`) or error (depending on `d_error`).Changes the logic of the regulator, well suited for integrating processes - for example, the regulator controls the speed (signal to the motor), and the input is given a position (encoder on this motor)
+### Proportional
+One of two options:
+
+- `P_ERROR`(By default) proportional to the error. Classical version of the P-component
+- `P_INPUT`- proportional to the entrance. Changes the logic of the regulator, is well suited for integrating or slow processes - for example, the regulator controls the speed (signal to the motor), and a position is supplied to the input (encoder on this motor). In this case, the regulator must work in tandem with the I component, i.e. be at least PI - integral will set the main output, and proportional - smooth it out.
 
 ### Integral
-You can choose in any combination, but `` I_BACK_CALC` is analCranberries `i_saturate` and turning them together does not make sense:
+One of two options:
 
-- `I_SATURATE` - *Conditional integration *, disconnecting integration when saturating the output (` Outmax` and `Outmin` must be configured)
-- `I_Back_calc` - *Back Calculation *, a smart restriction of integration when saturating the output (` outmax` and `Outmin` should be configured).It works slower than `` _SATURATE`.The intensity is regulated by the CoEF -M `KBC` - first you need to choose it equal to` ki`, then change and look behind the reaction of the system
-- `I_Reset` - automatic discharge integral when reached the setup
+- `I_KI_OUTSIDE`(by default) - coefficient by integral, classical PID equation
+- `I_KI_INSIDE`- the coefficient is included in the integral. It is easier to set up the regulator in real time, but when KI is zeroed, there will be a constant impact of the accumulated amount!
 
-> By "saturation of the exit", it means his departure from the `` (out .. outmax) `` `` `Outmar, in ordinary PID, the integral sum begins to grow uncontrolled in one direction and then returns for a long time - the so -called*Windup*.The library offers several options for solving this problem
+### Limitation of the integral
+You can choose in any combination, but`I_BACK_CALC`analog`I_SATURATE`And to include them together makes no sense:
 
-### differential
-One option out of two:
+- `I_SATURATE`*Conditional Integration*, disabling integration when saturated output`outMax`and`outMin`must be tuned)
+- `I_BACK_CALC`*Back Calculation*, smart integration restriction at output saturation`outMax`and`outMin`must be tuned. Works slower than`I_SATURATE`. Intensity is regulated by coeff- n`Kbc`First you have to choose him as an equal.`Ki`Change and monitor the response of the system
+- `I_RESET`Automatic reset of the integral upon reaching the setting
 
-- `D_ERROR` (by default) - differentiation of error.The classic version of D-component
-- `d_input` - the differentiation of the entrance.The less impact of noise, the complete absence of casting in D when changing the setting.If the setting often changes and you need more dynamic behavior of the system in response to this - it is better to use `d_error`
+> By "exit saturation" is meant his departure from the range`(outMin.. outMax)`In this case, in an ordinary PID, the integral sum begins to grow uncontrollably in one direction and then returns back for a long time - the so-called *windup*. The library offers several solutions to this problem.
+
+### Differential
+One of two options:
+
+- `D_ERROR`Default: Differentiation of error. The classic D-component
+- `D_INPUT`- differentiation of entry. Less noise impact, complete absence of throw on D when changing the setting. If the setting changes often and you need a more dynamic behavior of the system in response to this, it is better to use it.`D_ERROR`
 
 ### Direction
-One option out of two:
+One of two options:
 
-- `pid_forward` (default) - direct regulator, the regulator’s output should increase the entrance (for example, heating power control, the temperature to the regulator input)
-- `pid_reverse` - the return regulator, the regulator output should reduce the entrance (for example, cooling power control, the temperature to the regulator input)
+- `PID_FORWARD`(default) - direct regulator, the regulator output should increase the input (for example, control of heating power, temperature at the regulator input)
+- `PID_REVERSE`- reverse regulator, the regulator output should reduce the input (for example, control of cooling power, temperature at the regulator input)
 
 ### Examples
-`` `CPP
-#include <upid.h>
+```cpp
+#include <uPID.h>
 
-Consta int dt = 30;
-Upid pid (d_input | _saturate);
-// upidfast <d_input |I_SATURATE> pid;
+const int dt = 30;
+uPID pid(D_INPUT | I_SATURATE);
+// uPIDfast<D_INPUT | I_SATURATE> pid;
 
-VOID setup () {
-// pid.kp = 10;
-// pid.ki = 20;
-// pid.kd = 5;
+void setup() {
+  // pid.Kp = 10;
+  // pid.Ki = 20;
+  // pid.Kd = 5;
 
-Pid.Setkp (10);
-Pid.Setki (20);
-Pid.Setkd (5);
+  pid.setKp(10);
+  pid.setKi(20);
+  pid.setKd(5);
 
-// pid.kbc = 0.1;
-Pid.Setdt (DT);
-Pid.outmax = 255;
-pid.outmin = -255;
+  // pid.Kbc = 0.1;
+  pid.setDt(dt);
+  pid.outMax = 255;
+  pid.outMin = -255;
 
-Pid.Setpoint = setting;
+  pid.setpoint = уставка;
 }
 
-VOID loop () {
-Float Result = Pid.compute
-apply (result);
-DELAY (DT);
+void loop() {
+  float result = pid.compute(показания_датчика);
+  применить(result);
+  delay(dt);
 }
-`` `
+```
 
-<a ID = "Versions"> </a>
+<a id="versions"></a>
 
-## versions
-- V1.0
+## Versions
+- v1.0
 
-<a id = "Install"> </a>
+<a id="install"></a>
 ## Installation
-- The library can be found by the name ** upid ** and installed through the library manager in:
-- Arduino ide
-- Arduino ide v2
-- Platformio
-- [download library] (https://github.com/gyverlibs/upid/archive/refs/heads/main.zip). Zip archive for manual installation:
-- unpack and put in * C: \ Program Files (X86) \ Arduino \ Libraries * (Windows X64)
-- unpack and put in * C: \ Program Files \ Arduino \ Libraries * (Windows X32)
-- unpack and put in *documents/arduino/libraries/ *
-- (Arduino id) Automatic installation from. Zip: * sketch/connect the library/add .Zip library ... * and specify downloaded archive
-- Read more detailed instructions for installing libraries[here] (https://alexgyver.ru/arduino-first/#%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0_%D0%B1%D0%B8%D0%B1%D0%B8%D0%BE%D1%82%D0%B5%D0%BA)
+- The library can be found under the name **uPID** and installed through the library manager in:
+    - Arduino IDE
+    - Arduino IDE v2
+    - PlatformIO
+- [Download the library](https://github.com/GyverLibs/uPID/archive/refs/heads/main.zip).zip archive for manual installation:
+    - Unpack and put in *C:\Program Files (x86)\Arduino\libraries* (Windows x64)
+    - Unpack and put in *C:\Program Files\Arduino\libraries* (Windows x32)
+    - Unpack and put in *Documents/Arduino/libraries/ *
+    - (Arduino IDE) Automatic installation from .zip: *Sketch/Connect library/Add .ZIP library...* and specify downloaded archive
+- Read more detailed instructions for installing libraries[here](https://alexgyver.ru/arduino-first/#%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0_%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA)
 ### Update
-- I recommend always updating the library: errors and bugs are corrected in the new versions, as well as optimization and new features are added
-- through the IDE library manager: find the library how to install and click "update"
-- Manually: ** remove the folder with the old version **, and then put a new one in its place.“Replacement” cannot be done: sometimes in new versions, files that remain when replacing are deleted and can lead to errors!
+- I recommend always updating the library: new versions fix errors and bugs, as well as optimize and add new features.
+- Through the library manager IDE: find the library as when installing and click "Update"
+- Manually: **Delete the folder with the old version** and then put the new one in its place. “Replacement” can not be done: sometimes new versions delete files that will remain when replaced and can lead to errors!
 
-<a id = "Feedback"> </a>
+<a id="feedback"></a>
 
-## bugs and feedback
-Create ** Issue ** when you find the bugs, and better immediately write to the mail [alex@alexgyver.ru] (mailto: alex@alexgyver.ru)
-The library is open for refinement and your ** pull Request ** 'ow!
+## Bugs and feedback
+If you find bugs, create **Issue**, or better write to the mail immediately.[alex@alexgyver.ru](mailto:alex@alexgyver.ru)  
+The library is open for revision and your **Pull Requests*!
 
-When reporting about bugs or incorrect work of the library, it is necessary to indicate:
-- The version of the library
-- What is MK used
+When reporting bugs or incorrect work of the library, it is necessary to specify:
+- Library version
+- What is used by the IC
 - SDK version (for ESP)
-- version of Arduino ide
-- whether the built -in examples work correctly, in which the functions and designs are used, leading to a bug in your code
-- what code has been loaded, what work was expected from it and toCranberries he works in reality
-- Ideally, attach the minimum code in which the bug is observed.Not a canvas of a thousand lines, but a minimum code
+- Arduino IDE version
+- Are embedded examples that use features and designs that cause bugs in your code working correctly?
+- What code was downloaded, what work was expected from it and how it works in reality
+- Ideally, attach the minimum code in which the bug is observed. Not a canvas of a thousand lines, but a minimum code.
