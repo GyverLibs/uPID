@@ -38,7 +38,7 @@ class uPID {
     inline void setKd(float d) { Kd = d; }
     void setKi(float i) {
         Ki = i;
-        if ((cfg & I_KI_INSIDE) && i == 0) integral = 0;
+        if (is(I_KI_INSIDE) && i == 0) integral = 0;
     }
 
     // установить конфиг
@@ -52,6 +52,7 @@ class uPID {
 
     // установить период работы в мс
     void setDt(uint16_t ms) {
+        if (!ms) ms = 1;
         _dt = ms / 1000.0f;
         _dt_i = 1.0f / _dt;
     }
@@ -59,31 +60,32 @@ class uPID {
     // вычислить (вызывать с заданным периодом). Вернёт выход
     float compute(float input) {
         float error = setpoint - input;
-        float deriv = (cfg & D_INPUT) ? (_prev - input) : (error - _prev);
-        _prev = (cfg & D_INPUT) ? input : error;
+        float deriv = is(D_INPUT) ? (_prev - input) : (error - _prev);
+        _prev = is(D_INPUT) ? input : error;
 
         if (_first) _first = false, deriv = 0;
 
-        if (cfg & PID_REVERSE) {
+        if (is(PID_REVERSE)) {
             error = -error;
             deriv = -deriv;
         }
 
-        if ((cfg & I_RESET) && ((!(cfg & PID_REVERSE) && input >= setpoint) || ((cfg & PID_REVERSE) && input <= setpoint))) integral = 0;
+        if (is(I_RESET) && ((!is(PID_REVERSE) && input >= setpoint) || (is(PID_REVERSE) && input <= setpoint))) integral = 0;
 
-        float output = ((cfg & P_INPUT) ? -Kp * input : Kp * error) + ((cfg & I_KI_INSIDE) ? integral : Ki * integral) + Kd * deriv * _dt_i;
+        float output = (is(P_INPUT) ? (is(PID_REVERSE) ? Kp * input : -Kp * input) : Kp * error) +
+                       (is(I_KI_INSIDE) ? integral : Ki * integral) + Kd * deriv * _dt_i;
 
         if (output >= outMax) {
-            if ((cfg & I_BACK_CALC) && Kbc) error += (outMax - output) * Kbc;
+            if (is(I_BACK_CALC) && Kbc) error += (outMax - output) * Kbc;
             output = outMax;
-            if ((cfg & I_SATURATE) && error > 0) return output;
+            if (is(I_SATURATE) && error > 0) return output;
         } else if (output <= outMin) {
-            if ((cfg & I_BACK_CALC) && Kbc) error += (outMin - output) * Kbc;
+            if (is(I_BACK_CALC) && Kbc) error += (outMin - output) * Kbc;
             output = outMin;
-            if ((cfg & I_SATURATE) && error < 0) return output;
+            if (is(I_SATURATE) && error < 0) return output;
         }
 
-        integral += (cfg & I_KI_INSIDE) ? (Ki * error * _dt) : (error * _dt);
+        integral += is(I_KI_INSIDE) ? (Ki * error * _dt) : (error * _dt);
 
         return output;
     }
@@ -94,6 +96,10 @@ class uPID {
     float _prev = 0;
     float _dt, _dt_i;
     bool _first = true;
+
+    inline bool is(uint8_t mode) const {
+        return cfg & mode;
+    }
 };
 
 // uPIDfast
@@ -108,9 +114,7 @@ class uPIDfast {
     static constexpr bool _inside = cfg & I_KI_INSIDE;
 
    public:
-    uPIDfast(uint16_t dt = 30) {
-        setDt(dt);
-    }
+    uPIDfast(uint16_t dt = 30) : _dt((dt ? dt : 1) / float_t(1000)) {}
 
     float_t Kbc = 0;
     float_t setpoint = 0;
@@ -131,6 +135,7 @@ class uPIDfast {
 
     // установить период работы в мс
     void setDt(uint16_t ms) {
+        if (!ms) ms = 1;
         float_t dt = ms / float_t(1000);
         float_t r = dt / _dt;
         _dt = dt;
@@ -153,7 +158,8 @@ class uPIDfast {
 
         if (_rst && ((!_rev && input >= setpoint) || (_rev && input <= setpoint))) integral = 0;
 
-        float_t output = (_pInput ? -Kp * input : Kp * error) + (_inside ? integral : Ki * integral) + Kd * deriv;
+        float_t output = (_pInput ? (_rev ? Kp * input : -Kp * input) : Kp * error) +
+                         (_inside ? integral : Ki * integral) + Kd * deriv;
 
         if (output >= outMax) {
             if (_backCalc && Kbc) error += (outMax - output) * Kbc;
