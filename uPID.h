@@ -30,25 +30,33 @@ class uPID {
     float outMax = 255;
     float outMin = 0;
 
-    inline float getKp() { return Kp; }
-    inline float getKi() { return Ki; }
-    inline float getKd() { return Kd; }
+    float getKp() const { return Kp; }
+    float getKi() const { return Ki; }
+    float getKd() const { return Kd; }
 
-    inline void setKp(float p) { Kp = p; }
-    inline void setKd(float d) { Kd = d; }
+    void setKp(float p) { Kp = p; }
+    void setKd(float d) { Kd = d; }
     void setKi(float i) {
         Ki = i;
-        if (is(I_KI_INSIDE) && i == 0) integral = 0;
+        if (i == 0) integral = 0;
+    }
+
+    // получить предыдущий вход
+    float getPrevInput() const {
+        return is(D_INPUT) ? _prev : setpoint - _prev;
     }
 
     // установить конфиг
-    inline void setConfig(uint8_t ncfg) { cfg = ncfg; }
+    void setConfig(uint8_t ncfg) { cfg = ncfg; }
 
     // включить флаг
-    inline void setMode(uPID_cfg mode) { cfg |= mode; }
+    void setMode(uPID_cfg mode) { cfg |= mode; }
 
     // выключить флаг
-    inline void clearMode(uPID_cfg mode) { cfg &= ~mode; }
+    void clearMode(uPID_cfg mode) { cfg &= ~mode; }
+
+    // прочитать флаг
+    bool getMode(uPID_cfg mode) const { return cfg & mode; }
 
     // установить период работы в мс
     void setDt(uint16_t ms) {
@@ -85,7 +93,7 @@ class uPID {
             if (is(I_SATURATE) && error < 0) return output;
         }
 
-        integral += is(I_KI_INSIDE) ? (Ki * error * _dt) : (error * _dt);
+        if (Ki != 0) integral += is(I_KI_INSIDE) ? (Ki * error * _dt) : (error * _dt);
 
         return output;
     }
@@ -103,7 +111,7 @@ class uPID {
 };
 
 // uPIDfast
-template <uint8_t cfg = 0, typename float_t = float>
+template <uint8_t cfg = 0, typename float_t = float, typename data_t = float>
 class uPIDfast {
     static constexpr bool _backCalc = cfg & I_BACK_CALC;
     static constexpr bool _satur = cfg & I_SATURATE;
@@ -117,20 +125,27 @@ class uPIDfast {
     uPIDfast(uint16_t dt = 30) : _dt((dt ? dt : 1) / float_t(1000)) {}
 
     float_t Kbc = 0;
-    float_t setpoint = 0;
     float_t integral = 0;
-    float_t outMax = 255;
-    float_t outMin = 0;
+    data_t setpoint = 0;
+    data_t outMax = 255;
+    data_t outMin = 0;
 
-    inline float_t getKp() { return Kp; }
-    inline float_t getKi() { return Ki / _dt; }
-    inline float_t getKd() { return Kd * _dt; }
+    float_t getKp() const { return Kp; }
+    float_t getKi() const { return Ki / _dt; }
+    float_t getKd() const { return Kd * _dt; }
 
-    inline void setKp(float_t p) { Kp = p; }
-    inline void setKd(float_t d) { Kd = d / _dt; }
+    // прочитать флаг
+    bool getMode(uPID_cfg mode) const { return cfg & mode; }
+
+    data_t getPrevInput() const {
+        return _dInput ? _prev : setpoint - _prev;
+    }
+
+    void setKp(float_t p) { Kp = p; }
+    void setKd(float_t d) { Kd = d / _dt; }
     void setKi(float_t i) {
         Ki = i * _dt;
-        if (_inside && i == 0) integral = 0;
+        if (i == 0) integral = 0;
     }
 
     // установить период работы в мс
@@ -144,9 +159,9 @@ class uPIDfast {
     }
 
     // вычислить (вызывать с заданным периодом). Вернёт выход
-    float_t compute(float_t input) {
-        float_t error = setpoint - input;
-        float_t deriv = _dInput ? (_prev - input) : (error - _prev);
+    data_t compute(data_t input) {
+        data_t error = setpoint - input;
+        data_t deriv = _dInput ? (_prev - input) : (error - _prev);
         _prev = _dInput ? input : error;
 
         if (_first) _first = false, deriv = 0;
@@ -171,14 +186,14 @@ class uPIDfast {
             if (_satur && error < 0) return output;
         }
 
-        integral += _inside ? (Ki * error) : (error);
+        if (Ki != 0) integral += _inside ? (Ki * error) : float_t(error);
 
         return output;
     }
 
    private:
     float_t Kp = 0, Ki = 0, Kd = 0;
-    float_t _prev = 0;
     float_t _dt;
+    data_t _prev = 0;
     bool _first = true;
 };
